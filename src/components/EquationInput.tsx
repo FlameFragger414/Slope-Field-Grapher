@@ -18,7 +18,7 @@ export function EquationInput({ value, error, onChange }: EquationInputProps) {
           className="equation-field"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="e.g. x - y, sin(x) - y, y * (1 - y)"
+          placeholder="e.g. x - y, sin(x)/y, y * (1 - y)"
           spellCheck={false}
           autoComplete="off"
         />
@@ -30,7 +30,10 @@ export function EquationInput({ value, error, onChange }: EquationInputProps) {
       ) : (
         <p className="field-hint">
           Use <code>x</code> and <code>y</code> as variables. Supports{' '}
-          <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>^</code>, etc.
+          <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code>, constants
+          like <code>pi</code> and <code>e</code>, and math.js functions (trig, inverse trig,
+          hyperbolic, <code>log</code>, <code>exp</code>, <code>sqrt</code>, <code>abs</code>,{' '}
+          <code>min</code>/<code>max</code>, and more).
         </p>
       )}
     </div>

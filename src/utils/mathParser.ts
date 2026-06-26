@@ -1,7 +1,18 @@
 import { create, all } from 'mathjs';
 import type { SlopeFunction } from '../types';
 
+// Full math.js function set (trig, log, exp, hyperbolic, statistics, etc.)
 const math = create(all);
+
+const VALIDATION_SAMPLE_POINTS = [
+  { x: 1, y: 2 },
+  { x: 2, y: 3 },
+  { x: -1, y: 2 },
+] as const;
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
 
 export function validateExpression(expression: string): string | null {
   const trimmed = expression.trim();
@@ -13,20 +24,18 @@ export function validateExpression(expression: string): string | null {
     const node = math.parse(trimmed);
     const compiled = node.compile();
 
-    const testPoints = [
-      { x: 0, y: 0 },
-      { x: 1, y: 1 },
-      { x: -1, y: 2 },
-    ];
+    let hasFiniteResult = false;
 
-    for (const { x, y } of testPoints) {
+    for (const { x, y } of VALIDATION_SAMPLE_POINTS) {
       const result = compiled.evaluate({ x, y });
-      if (typeof result !== 'number') {
-        return 'Expression must evaluate to a number.';
+      if (isFiniteNumber(result)) {
+        hasFiniteResult = true;
       }
-      if (Number.isNaN(result)) {
-        return 'Expression produced NaN at a sample point.';
-      }
+      // NaN/Infinity at singularities (e.g. division by zero) are valid; graph skips them.
+    }
+
+    if (!hasFiniteResult) {
+      return 'Expression must evaluate to a finite number at some sample point.';
     }
 
     return null;
